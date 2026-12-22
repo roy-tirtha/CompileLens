@@ -29,8 +29,8 @@ Open the local URL printed by Vite. The workbench runs entirely in the browser a
 1. Select **First program** and click **Compile**. Advance the Overview timeline to see how many tokens, AST nodes, symbols, IR operations and bytecode instructions the source produced.
 2. Open **Lexer** and step forward. Scanning highlights the current source span, and emitting a token adds a corresponding block.
 3. Open **Parser** and play the trace to watch syntax nodes connect. Select **Operator precedence** and recompile to compare a multiplication node with a parenthesized expression. Inspect **Optimize** and compare the original and optimized IR.
-4. Select **First program** and click **Debug**. Use **Next step** to see an instruction push an operand or store a variable. Choose **Run** to see the console print `8` and the program return `8`.
-5. Choose **While loop** to watch repeated branches and reach `15`. Choose **Semantic error** or **Division by zero** to compare compilation diagnostics with a fault during execution.
+4. Select **First program** and click **Debug**. Use **Next step** to see an instruction push an operand, store a variable, or inspect the live **32-bit integer bits** (two’s complement) in the step inspector. Choose **Run** to see the console print `8` and the program return `8`.
+5. Choose **While loop** to watch repeated branches and reach `15`. Choose **Syntax error**, **Semantic error**, or **Division by zero** to compare compilation diagnostics, halted pipeline stages, beginner fix tips, and runtime faults.
 
 | Example | What it demonstrates |
 | --- | --- |
