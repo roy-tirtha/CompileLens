@@ -1,4 +1,5 @@
 import { Terminal } from 'lucide-react'
+import { guideForDiagnostic } from './explanations'
 import { compilePhases, type Compilation, type TraceEvent, type VmState } from '../compiler/model'
 import { formatBytecode, formatIr } from '../compiler/ir'
 
@@ -10,6 +11,7 @@ export function Output({ tab, onSelect, compilation, event, vm }: {
   tab: OutputTab; onSelect: (tab: OutputTab) => void; compilation?: Compilation; event?: TraceEvent; vm?: VmState
 }) {
   const diagnostic = compilation?.diagnostics[0] ?? vm?.diagnostic
+  const guide = diagnostic ? guideForDiagnostic(diagnostic) : undefined
   const executingPc = event?.kind === 'instruction' ? event.before.pc : undefined
   const irId = event?.kind === 'emit' ? event.instruction.id
     : event?.kind === 'rewrite' ? event.before.id : event?.kind === 'translate' ? event.ir.id : undefined
@@ -23,13 +25,19 @@ export function Output({ tab, onSelect, compilation, event, vm }: {
     </div>
     <div className="output-body" data-testid="output-body">
       {tab === 'diagnostics' && (diagnostic
-        ? <div className="danger">{diagnostic.phase} · {diagnostic.span.start.line}:{diagnostic.span.start.column} · {diagnostic.message}</div>
+        ? <div className="diagnostic-block">
+          <div className="danger">{diagnostic.phase} · {diagnostic.span.start.line}:{diagnostic.span.start.column} · {diagnostic.message}</div>
+          {guide && <div className="diagnostic-hint">{guide.summary} Tip: {guide.suggestion}</div>}
+        </div>
         : compilation ? <div>Compilation successful · {compilation.completed.length}/{compilePhases.length} phases · {compilation.bytecode.length} VM instructions</div>
           : <div>Compile the current source to see diagnostics.</div>)}
       {tab === 'console' && <>
         {vm?.output.map((value, index) => <div key={index}>{value}</div>)}
         {vm?.status === 'returned' && <div className="console-status">Return value: {vm.returnValue}</div>}
-        {vm?.diagnostic && <div className="danger">{vm.diagnostic.message}</div>}
+        {vm?.diagnostic && <div className="diagnostic-block">
+          <div className="danger">{vm.diagnostic.message}</div>
+          <div className="diagnostic-hint">{guideForDiagnostic(vm.diagnostic).suggestion}</div>
+        </div>}
         {(!vm || (!vm.output.length && (vm.status === 'ready' || vm.status === 'running'))) && <div>No program output yet.</div>}
       </>}
       {(tab === 'ir' || tab === 'optimized') && (

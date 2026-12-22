@@ -28,6 +28,7 @@ export function App() {
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)
   const [output, setOutput] = useState<OutputTab>('diagnostics')
+  const [selectedBinaryKey, setSelectedBinaryKey] = useState<string>()
   const example = examples.find(program => program.source === source)?.id ?? 'custom'
 
   const overview = phaseOrder.filter(item => item === 'overview'
@@ -46,12 +47,14 @@ export function App() {
     : vm?.status === 'returned' ? `Returned ${vm.returnValue}` : compilation ? 'Compiled' : 'Ready to compile'
   const activeSource = event?.kind === 'rule' ? event.token.span : event?.span ?? failure?.span
   const symbols = compilation?.symbols?.entries ?? []
+  const selectedSlot = selectedBinaryKey?.startsWith('slot:') ? Number(selectedBinaryKey.slice(5)) : undefined
 
   useEffect(() => saveSource(source), [source])
 
   useEffect(() => {
     if (!inPlayback) return
     const handle = window.setTimeout(() => {
+      setSelectedBinaryKey(undefined)
       setPositions(values => ({ ...values, [phase]: cursor + 1 }))
     }, (phase === 'overview' ? 1100 : phase === 'execution' ? 700 : 520) / speed)
     return () => window.clearTimeout(handle)
@@ -65,6 +68,7 @@ export function App() {
     setExecution(undefined)
     setPhase('overview')
     setPositions({})
+    setSelectedBinaryKey(undefined)
     setOutput('diagnostics')
   }
 
@@ -75,6 +79,7 @@ export function App() {
     setPlaying(false)
     setPhase(next)
     setPositions(next === 'overview' ? {} : { [next]: result.trace[next].length })
+    setSelectedBinaryKey(undefined)
     setOutput('diagnostics')
   }
 
@@ -94,6 +99,7 @@ export function App() {
     setPositions(existing => ({ ...existing, execution: runToEnd ? capture.events.length : 0 }))
     setPhase('execution')
     setPlaying(false)
+    setSelectedBinaryKey(undefined)
     setOutput('console')
   }
 
@@ -111,15 +117,18 @@ export function App() {
     }
     setPhase(item)
     setPlaying(false)
+    setSelectedBinaryKey(undefined)
     setOutput(eventTabs[item] ?? 'diagnostics')
   }
 
   function seek(position: number) {
     setPlaying(false)
-    setPositions(existing => ({ ...existing, [phase]: position }))
+    setSelectedBinaryKey(undefined)
+    setPositions(existing => ({ ...existing, [phase]: Math.max(0, Math.min(total, position)) }))
   }
 
   function replay() {
+    setSelectedBinaryKey(undefined)
     setPositions(existing => ({ ...existing, [phase]: 0 }))
     setPlaying(true)
   }
@@ -158,16 +167,24 @@ export function App() {
         <EditorPanel source={source} onChange={changeSource} onCompile={compileSource} active={activeSource}
           diagnostics={runtimeFailure ? [runtimeFailure] : compilation?.diagnostics}/>
         <SceneFrame title={phases[phase].title} toolbar={<nav className="phase-tabs" aria-label="Compiler phases">
-          {phaseOrder.map(item => <button key={item} type="button" className={`phase-tab ${phase === item ? 'active' : ''}`}
-            aria-pressed={phase === item} onClick={() => select(item)} disabled={!canSelect(item)}>{phases[item].tab}</button>)}
+          {phaseOrder.map(item => {
+            const failed = failure?.phase === item || (item === 'execution' && Boolean(runtimeFailure))
+            return <button key={item} type="button"
+              className={`phase-tab ${phase === item ? 'active' : ''} ${failed ? 'failed' : ''}`}
+              aria-pressed={phase === item} onClick={() => select(item)} disabled={!canSelect(item)}>
+              {phases[item].tab}
+            </button>
+          })}
         </nav>}>
           {phase === 'overview' ? <Pipeline active={phaseOrder.indexOf(overviewPhase)} labels={labels}
             select={select} available={canSelect} playing={inPlayback} speed={speed} failure={failure?.phase}/>
             : phase === 'execution' ? vm && <VmScene state={vm} step={event?.kind === 'instruction' ? event : undefined}
-              instruction={vm.status === 'returned' ? undefined : compilation?.bytecode[vm.pc]} symbols={symbols} playing={inPlayback} speed={speed}/>
+              instruction={vm.status === 'returned' ? undefined : compilation?.bytecode[vm.pc]} symbols={symbols} playing={inPlayback} speed={speed}
+              selectedSlot={selectedSlot} onSelectSlot={slot => setSelectedBinaryKey(`slot:${slot}`)}/>
               : <CompileScene phase={phase} history={trace.slice(0, cursor)} playing={inPlayback} speed={speed}/>}
         </SceneFrame>
-        <Inspector phase={phase} compilation={compilation} event={event} vm={vm} overviewPhase={overviewPhase} canSelect={canSelect} select={select}/>
+        <Inspector phase={phase} compilation={compilation} event={event} vm={vm} overviewPhase={overviewPhase}
+          canSelect={canSelect} select={select} selectedBinaryKey={selectedBinaryKey} onSelectBinaryKey={setSelectedBinaryKey}/>
         <Playback cursor={cursor} total={total} playing={inPlayback} speed={speed} onSeek={seek} onSpeed={setSpeed} onToggle={togglePlayback} onReplay={replay}/>
       </div>
       <Output tab={output} onSelect={setOutput} compilation={compilation} event={event} vm={vm}/>
