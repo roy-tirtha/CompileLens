@@ -37,7 +37,7 @@ export type Symbols = { scopes: Scope[]; entries: SymbolEntry[]; bindings: Map<n
 
 export type Operand = { kind: 'constant' | 'temp' | 'slot'; value: number }
 export type IR = { id: number; span: Span } & (
-  | { op: 'copy'; target: Operand; value: Operand }
+  | { op: 'copy'; target: Operand; value: Operand; folded?: true }
   | { op: 'binary'; target: Operand; operator: BinaryOp; left: Operand; right: Operand }
   | { op: 'declare' | 'clear'; slot: number }
   | { op: 'label' | 'jump'; label: number }
@@ -45,7 +45,7 @@ export type IR = { id: number; span: Span } & (
   | { op: 'print' | 'return'; value: Operand }
 )
 
-export type Instruction = { span: Span; irId: number } & (
+export type Instruction = { span: Span; irId: number; ticks?: number } & (
   | { op: 'PUSH' | 'LOAD' | 'STORE' | 'DECLARE' | 'CLEAR' | 'JMP' | 'JZ'; arg: number }
   | { op: 'BIN'; arg: BinaryOp }
   | { op: 'PRINT' | 'RET' }
