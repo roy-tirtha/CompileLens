@@ -4,7 +4,7 @@ export const examples = [
   int a = 5;
   int b = 3;
 
-  // Send the sum to the console.
+  // Print and return the sum.
   int sum = a + b;
   print(sum);
   return sum;

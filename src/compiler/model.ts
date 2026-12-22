@@ -7,6 +7,7 @@ export type CompilePhase = (typeof compilePhases)[number]
 export type Phase = 'overview' | CompilePhase | 'execution'
 
 export type Diagnostic = { phase: CompilePhase | 'execution'; message: string; span: Span }
+export type CompileDiagnostic = Diagnostic & { phase: CompilePhase }
 export type TokenKind = 'keyword' | 'identifier' | 'integer' | 'operator' | 'delimiter' | 'eof'
 export type Token = { id: number; kind: TokenKind; lexeme: string; span: Span }
 
@@ -92,6 +93,6 @@ export type Compilation = {
   optimized: IR[]
   bytecode: Instruction[]
   trace: Record<CompilePhase, TraceEvent[]>
-  diagnostics: Diagnostic[]
+  diagnostics: CompileDiagnostic[]
   completed: CompilePhase[]
 }

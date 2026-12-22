@@ -59,7 +59,7 @@ export function Pipeline({ active, labels, select, playing, speed = 1, available
       return <Link key={to.phase}
         from={{ x: from.x + direction * 46, y: from.y + (direction ? 48 : 67) }}
         to={{ x: to.x - direction * 46, y: to.y + (direction ? 44 : 12) }}
-        active={index + 1 <= active} playing={playing && index + 1 === active} duration={1.2 / speed}
+        active={index + 1 <= active} animated={index + 1 === active} playing={playing} duration={1.1 / speed}
       />
     })}
     {stations.map((station, index) => ({ ...station, index })).sort((a, b) => a.y - b.y).map(station =>

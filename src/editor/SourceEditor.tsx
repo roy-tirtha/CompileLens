@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react'
-import * as monaco from 'monaco-editor/esm/vs/editor/editor.api.js'
-import 'monaco-editor/esm/vs/editor/browser/coreCommands.js'
-import 'monaco-editor/esm/vs/editor/contrib/bracketMatching/browser/bracketMatching.js'
-import 'monaco-editor/esm/vs/editor/contrib/clipboard/browser/clipboard.js'
-import 'monaco-editor/esm/vs/editor/contrib/find/browser/findController.js'
-import 'monaco-editor/esm/vs/editor/contrib/hover/browser/hoverContribution.js'
-import 'monaco-editor/esm/vs/basic-languages/cpp/cpp.contribution.js'
-import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker.js?worker'
+import * as monaco from 'monaco-editor/editor'
+import 'monaco-editor/features/codeEditor/register'
+import 'monaco-editor/features/bracketMatching/register'
+import 'monaco-editor/features/clipboard/register'
+import 'monaco-editor/features/find/register'
+import 'monaco-editor/features/hover/register'
+import 'monaco-editor/languages/definitions/cpp/register'
+import EditorWorker from 'monaco-editor/editor/editor.worker.js?worker'
 import type { Diagnostic, Span } from '../compiler/model'
 
 window.MonacoEnvironment = { getWorker: () => new EditorWorker() }
@@ -45,7 +45,7 @@ export default function SourceEditor({ source, onChange, active, diagnostics, on
 
   useEffect(() => {
     if (!host.current) return
-    const model = monaco.editor.createModel('', 'cpp')
+    const model = monaco.editor.createModel('', 'c')
     const instance = monaco.editor.create(host.current, {
       model, theme: 'compilelens', ariaLabel: 'Tiny C source code', automaticLayout: true,
       minimap: { enabled: false }, fontFamily: '"JetBrains Mono Variable", monospace',
@@ -54,6 +54,7 @@ export default function SourceEditor({ source, onChange, active, diagnostics, on
       overviewRulerLanes: 0, tabSize: 2, insertSpaces: true, renderLineHighlight: 'line',
       guides: { indentation: true }, scrollbar: { verticalScrollbarSize: 7, horizontalScrollbarSize: 7 },
       quickSuggestions: false, suggestOnTriggerCharacters: false, occurrencesHighlight: 'off',
+      autoClosingBrackets: 'never', autoClosingQuotes: 'never',
     })
     editor.current = instance
     decorations.current = instance.createDecorationsCollection()
@@ -88,10 +89,14 @@ export default function SourceEditor({ source, onChange, active, diagnostics, on
   }, [diagnostics, source])
 
   useEffect(() => {
-    decorations.current?.set(active ? [
-      { range: range(active), options: { isWholeLine: true, className: 'source-active-line' } },
-      { range: range(active), options: { inlineClassName: 'source-active-token' } },
-    ] : [])
+    const marks: monaco.editor.IModelDeltaDecoration[] = []
+    if (active) {
+      const { start, end } = active
+      const line = new monaco.Range(start.line, start.column, start.line, start.column)
+      marks.push({ range: line, options: { isWholeLine: true, className: 'source-active-line' } })
+      if (start.line === end.line) marks.push({ range: range(active), options: { inlineClassName: 'source-active-token' } })
+    }
+    decorations.current?.set(marks)
     if (active) editor.current?.revealLineInCenterIfOutsideViewport(active.start.line)
   }, [active, source])
 

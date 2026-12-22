@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import { useReducedMotion } from 'motion/react'
 import { cuboid, project, type Point } from './geometry'
 
 export type Tone = 'paper' | 'sage' | 'ochre' | 'lavender' | 'teal' | 'blue' | 'error'
@@ -43,8 +43,8 @@ export function Floor() {
   </>
 }
 
-export function Link({ from, to, active = false, playing = false, label, duration = 1.3 }: {
-  from: Point; to: Point; active?: boolean; playing?: boolean; label?: string; duration?: number
+export function Link({ from, to, active = false, animated = active, playing = false, label, packet, duration = 1.3 }: {
+  from: Point; to: Point; active?: boolean; animated?: boolean; playing?: boolean; label?: string; packet?: string; duration?: number
 }) {
   const reduceMotion = useReducedMotion()
   const k = .54
@@ -53,9 +53,14 @@ export function Link({ from, to, active = false, playing = false, label, duratio
   return <g className={playing ? 'animated-link playing' : 'animated-link'}>
     <path d={d} fill="none" stroke={active ? '#6d895c' : '#aaa48f'} strokeWidth={active ? 2.5 : 1.4} strokeDasharray={active ? undefined : '4 5'}/>
     {active && (
-      reduceMotion || !playing
+      reduceMotion || !animated
         ? <circle cx={(from.x + to.x) / 2} cy={(from.y + to.y) / 2} r="3.7" fill="#608350" stroke="#fbfaf0" strokeWidth="1.4"/>
-        : <circle r="4" fill="#628852" stroke="#fbfaf0" strokeWidth="1.4" style={{ offsetPath: `path("${d}")`, animationDuration: `${duration}s` }} className="data-particle"/>
+        : <g style={{ offsetPath: `path("${d}")`, animationDuration: `${duration}s` }} className="data-particle">
+          {packet === undefined ? <circle r="4" fill="#628852" stroke="#fbfaf0" strokeWidth="1.4"/> : <>
+            <Block x={-8} y={-8} w={16} d={16} h={7} tone="sage"/>
+            <text className="packet-value" y="-1">{packet}</text>
+          </>}
+        </g>
     )}
     {label && <text className="wire-label" x={(from.x + to.x) / 2} y={(from.y + to.y) / 2 - 9}>{label}</text>}
   </g>
@@ -65,7 +70,7 @@ export function Module({ x, y, title, value, tone = 'sage', active, onSelect, ch
   x: number; y: number; title: string; value?: string; tone?: Tone; active?: boolean
   onSelect?: () => void; children?: ReactNode; size?: number
 }) {
-  return <motion.g
+  return <g
     transform={`translate(${x} ${y})`}
     className={onSelect ? 'iso-module interactive' : 'iso-module'}
     role={onSelect ? 'button' : undefined}
@@ -86,5 +91,5 @@ export function Module({ x, y, title, value, tone = 'sage', active, onSelect, ch
     {children ?? <Block x={15} y={15} w={size - 30} d={size - 30} h={28} z={14} tone={tone}/>}
     <text y={size + 14} className="iso-label">{title}</text>
     {value && <text y={size + 30} className="iso-note">{value}</text>}
-  </motion.g>
+  </g>
 }

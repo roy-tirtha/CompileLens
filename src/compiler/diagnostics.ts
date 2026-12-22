@@ -1,11 +1,11 @@
-import type { Diagnostic, Span } from './model'
+import type { CompileDiagnostic, CompilePhase, Span } from './model'
 
 export class CompileFault extends Error {
-  constructor(readonly diagnostic: Diagnostic) {
+  constructor(readonly diagnostic: CompileDiagnostic) {
     super(diagnostic.message)
   }
 }
 
-export function fail(phase: Diagnostic['phase'], span: Span, message: string): never {
+export function fail(phase: CompilePhase, span: Span, message: string): never {
   throw new CompileFault({ phase, span, message })
 }
