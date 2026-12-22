@@ -90,6 +90,13 @@ export default function SourceEditor({ source, onChange, active, diagnostics, on
 
   useEffect(() => {
     const marks: monaco.editor.IModelDeltaDecoration[] = []
+    for (const diagnostic of diagnostics) {
+      const { start } = diagnostic.span
+      marks.push({
+        range: new monaco.Range(start.line, 1, start.line, 1),
+        options: { isWholeLine: true, className: 'source-error-line' },
+      })
+    }
     if (active) {
       const { start, end } = active
       const line = new monaco.Range(start.line, start.column, start.line, start.column)
@@ -97,8 +104,9 @@ export default function SourceEditor({ source, onChange, active, diagnostics, on
       if (start.line === end.line) marks.push({ range: range(active), options: { inlineClassName: 'source-active-token' } })
     }
     decorations.current?.set(marks)
-    if (active) editor.current?.revealLineInCenterIfOutsideViewport(active.start.line)
-  }, [active, source])
+    const focusSpan = active ?? diagnostics[0]?.span
+    if (focusSpan) editor.current?.revealLineInCenterIfOutsideViewport(focusSpan.start.line)
+  }, [active, diagnostics, source])
 
   return <div ref={host} className="source-editor" />
 }
