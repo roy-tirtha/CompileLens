@@ -25,10 +25,12 @@ export function SceneFrame({ title, toolbar, children }: { title: string; toolba
       </svg>
     </div>
     <div className="scene-legend" aria-label="Visualization legend">
+      <span className="legend-item"><i className="sage"/> Active / Output</span>
       <span className="legend-item"><i className="ochre"/> Tokens &amp; IR</span>
       <span className="legend-item"><i className="lavender"/> Syntax</span>
       <span className="legend-item"><i className="teal"/> Analysis</span>
       <span className="legend-item"><i className="blue"/> Bytecode &amp; VM</span>
+      <span className="legend-item"><i className="error"/> Halted</span>
     </div>
   </section>
 }
