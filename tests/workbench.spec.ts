@@ -91,6 +91,7 @@ test('steps the VM, animates arithmetic, pauses, replays, seeks and rewinds', as
   await button(page, 'Next step').click()
   await expect(page.getByText('Executed PUSH 5 at address 1.')).toBeVisible()
   await expect(page.locator('.scene-svg').getByText('1 value', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('binary-value')).toHaveText('00000000 00000000 00000000 00000101')
   await button(page, 'Previous step').click()
   await expect(page.locator('.scene-svg').getByText('0 values', { exact: true })).toBeVisible()
 
@@ -107,6 +108,7 @@ test('steps the VM, animates arithmetic, pauses, replays, seeks and rewinds', as
   await expect(stepCounter(page)).toHaveText(/^STEP 0 \/ /)
   for (let index = 0; index < 10; index++) await button(page, 'Next step').click()
   await expect(page.locator('.scene-svg').getByText('BIN +', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('binary-value')).toHaveText('00000000 00000000 00000000 00001000')
   await screenshot(page, 'debugger.png')
   await timeline(page).press('End')
   await expect(textOutput(page)).toContainText('Return value: 8')
@@ -122,6 +124,7 @@ test('stops on source diagnostics and runtime faults and enforces the instructio
   await example.selectOption('syntax')
   await button(page, 'Compile').click()
   await expect(textOutput(page)).toContainText('parse · 2:11')
+  await expect(page.getByTestId('error-guide')).toContainText('Stopped in Syntax analysis (Parser)')
   await expect(button(page, 'Semantics')).toBeDisabled()
   await expect(page.locator('.squiggly-error')).not.toHaveCount(0)
   await example.selectOption('semantic')
